@@ -1,0 +1,4 @@
+.bin/
+.work/
+.kind-up.log
+reports/*.log

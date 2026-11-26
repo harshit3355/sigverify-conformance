@@ -1,0 +1,9 @@
+# On a slow disk, creating the etcd container alone can take minutes, past
+# kubeadm's default 4-minute wait for the control plane.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+kubeadmConfigPatches:
+  - |
+    kind: ClusterConfiguration
+    apiServer:
+      timeoutForControlPlane: 20m0s
