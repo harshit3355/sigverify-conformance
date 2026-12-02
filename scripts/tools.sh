@@ -27,6 +27,8 @@ if [ ! -x "$BIN/crane" ]; then
 	fetch "$base/go-containerregistry_Linux_x86_64.tar.gz" "$base/checksums.txt" go-containerregistry_Linux_x86_64.tar.gz "$tmp/ggcr.tgz"
 	tar -xzf "$tmp/ggcr.tgz" -C "$BIN" crane
 fi
+# python-tuf, for the local TUF repository that serves Kyverno the test CA
+[ -x "$BIN/py/bin/python" ] || { python3 -m venv "$BIN/py" && "$BIN/py/bin/pip" install -q tuf==6.0.0 cryptography==51.0.0; }
 "$BIN/cosign-v2" version 2>&1 | grep GitVersion
 "$BIN/cosign-v3" version 2>&1 | grep GitVersion
 "$BIN/crane" version

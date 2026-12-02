@@ -1,4 +1,4 @@
 .bin/
 .work/
-.kind-up.log
+.kind-*.log
 reports/*.log
