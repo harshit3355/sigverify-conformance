@@ -11,36 +11,41 @@ pub() { sed "s/^/$(printf '%*s' "$1" '')/" "$WORK/k1.pub"; } # the trusted key, 
 
 # name namespace formats-it-accepts. Expected verdict for a case: allow if it is
 # signed with the trusted key k1 in a format the policy accepts, else deny.
+# Kyverno v1.20 refuses to create kyverno.io/v1 ClusterPolicy objects, so its
+# column uses the ImageValidatingPolicy that replaces verifyImages.
 POLICIES=(
-	"kyverno-clusterpolicy sv-kyverno legacy,bundle"
+	"kyverno-ivp sv-kyverno legacy,bundle"
 	"pc-simplesigning sv-pc legacy"
 	"pc-bundle sv-pc bundle"
 )
 
 policy_yaml() {
 	case $1 in
-	kyverno-clusterpolicy)
+	kyverno-ivp)
 		cat <<EOF
-apiVersion: kyverno.io/v1
-kind: ClusterPolicy
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
 metadata: {name: sv-verify}
 spec:
-  webhookTimeoutSeconds: 30
-  rules:
-    - name: verify
-      match: {any: [{resources: {kinds: [Pod], namespaces: [sv-kyverno]}}]}
-      verifyImages:
-        - imageReferences: ["172.18.0.*"]
-          failureAction: Enforce
-          mutateDigest: false
-          required: true
-          attestors:
-            - entries:
-                - keys:
-                    publicKeys: |-
-$(pub 22)
-                    rekor: {ignoreTlog: true}
-                    ctlog: {ignoreSCT: true}
+  validationActions: [Deny]
+  failurePolicy: Fail
+  webhookConfiguration: {timeoutSeconds: 30}
+  matchConstraints:
+    resourceRules:
+      - {apiGroups: [""], apiVersions: [v1], operations: [CREATE, UPDATE], resources: [pods]}
+    namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: sv-kyverno}}
+  matchImageReferences: [{glob: "172.18.0.*"}]
+  credentials: {allowInsecureRegistry: true}
+  attestors:
+    - name: k1
+      cosign:
+        key:
+          data: |
+$(pub 12)
+        ctlog: {insecureIgnoreTlog: true, insecureIgnoreSCT: true}
+  validations:
+    - expression: images.containers.map(image, verifyImageSignatures(image, [attestors.k1])).all(e, e > 0)
+      message: image is not signed with the trusted key
 EOF
 		;;
 	pc-simplesigning | pc-bundle)
@@ -66,7 +71,7 @@ EOF
 
 wait_ready() {
 	case $1 in
-	kyverno-*) kubectl wait --for=condition=Ready "clusterpolicy/sv-verify" --timeout=120s >/dev/null ;;
+	kyverno-*) kubectl wait --for=jsonpath='{.status.conditionStatus.ready}'=true imagevalidatingpolicy/sv-verify --timeout=120s >/dev/null ;;
 	*) sleep 15 ;; # ClusterImagePolicy has no status; give the webhook time to load it
 	esac
 }
@@ -131,7 +136,9 @@ done
 		echo "$row"
 	done <"$WORK/cases.tsv"
 	echo
-	echo "Expected: allow when the image is signed with the trusted key in a format the policy accepts (ClusterPolicy: both; policy-controller: the one it is configured for), else deny."
+	echo "Expected: allow when the image is signed with the trusted key in a format the policy accepts (Kyverno: both; policy-controller: the one it is configured for), else deny."
+	echo
+	echo "Trust roots: every policy trusts only the static public key k1 generated for this run. policy-controller runs with TUF disabled (\`-disable-tuf=true\`), so it loads no public Sigstore root; its key authority sets no \`ctlog\`. Kyverno's attestor sets \`ctlog.insecureIgnoreTlog\` and \`ctlog.insecureIgnoreSCT\`. No case uses keyless signing, Fulcio or Rekor, so no case depends on the public Sigstore root and none is excluded."
 	echo
 	echo "## Messages for mismatches"
 	echo

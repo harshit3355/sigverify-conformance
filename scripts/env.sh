@@ -6,7 +6,7 @@ CLUSTER=sigverify
 # kind v0.30.0's default node; v1.36 nodes need a newer kind (kubeadm never comes up)
 NODE_IMAGE=kindest/node:v1.34.0@sha256:7416a61b42b1662ca6ca89f02028ac133a309a2a30ba309614e8ec94d976dc5a
 KYVERNO_CHART=3.10.0 # Kyverno v1.20.0
-PC_CHART=0.10.8      # newest chart (app 0.13.1); the image and CRDs below are v0.15.1
+PC_CHART=0.10.8      # newest chart (app 0.13.1, and its CRDs); the image below is v0.15.1
 PC_VERSION=v0.15.1
 PC_IMAGE=ghcr.io/sigstore/policy-controller/policy-controller
 PC_DIGEST=sha256:0492bb264fb1d9bdc8e3f343ef542cc85b7dd7c7fd8d9524b453c2bd31a1d128

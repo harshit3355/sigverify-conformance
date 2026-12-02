@@ -1,5 +1,8 @@
 # On a slow disk, creating the etcd container alone can take minutes, past
-# kubeadm's default 4-minute wait for the control plane.
+# kubeadm's default 4-minute wait for the control plane. Under heavy disk load
+# etcd's reads and fsyncs take seconds and the API server restarts in a loop,
+# so etcd keeps its data on the node's tmpfs /tmp and skips fsync: fine for a
+# throwaway test cluster (a node restart wipes it), never for a real one.
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
 kubeadmConfigPatches:
@@ -7,3 +10,8 @@ kubeadmConfigPatches:
     kind: ClusterConfiguration
     apiServer:
       timeoutForControlPlane: 20m0s
+    etcd:
+      local:
+        dataDir: /tmp/etcd
+        extraArgs:
+          unsafe-no-fsync: "true"

@@ -25,13 +25,14 @@ retry helm upgrade --install kyverno kyverno/kyverno --version "$KYVERNO_CHART" 
 	--set backgroundController.enabled=false --set cleanupController.enabled=false \
 	--set reportsController.enabled=false
 
-# policy-controller: v0.15.1's own CRDs, then the newest chart with the v0.15.1 image.
-for crd in 300-clusterimagepolicy.yaml 300-trustroot.yaml; do
-	retry kubectl apply --server-side -f "https://raw.githubusercontent.com/sigstore/policy-controller/$PC_VERSION/config/$crd"
-done
+# policy-controller: the newest chart (its CRDs, which it always renders) with the
+# v0.15.1 image. The chart's CRDs already carry every field the policies here use.
+# TUF is off: every policy here uses a static key and no transparency log, and
+# the webhook otherwise panics at start when it cannot reach the TUF mirror.
 retry helm upgrade --install policy-controller sigstore/policy-controller --version "$PC_CHART" \
-	-n cosign-system --create-namespace --skip-crds --wait --timeout 15m \
-	--set webhook.image.repository="$PC_IMAGE" --set webhook.image.version="$PC_DIGEST"
+	-n cosign-system --create-namespace --wait --timeout 15m \
+	--set webhook.image.repository="$PC_IMAGE" --set webhook.image.version="$PC_DIGEST" \
+	--set webhook.extraArgs.disable-tuf=true
 
 kubectl create namespace sv-kyverno --dry-run=client -o yaml | kubectl apply -f - >/dev/null
 kubectl create namespace sv-pc --dry-run=client -o yaml | kubectl apply -f - >/dev/null
