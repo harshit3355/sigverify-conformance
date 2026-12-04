@@ -83,6 +83,8 @@ What each controller needed to trust a private CA, without public Sigstore:
 
 ## Run it
 
+The code is public for reading; for permission to use it, open an issue.
+
 Needs Docker, kind (tested with v0.30.0), kubectl, helm, openssl and python3.
 `make tools` downloads cosign v2, cosign v3 and crane into `.bin/` with SHA-256
 checks, and creates a venv there with python-tuf.
@@ -129,3 +131,7 @@ How it works:
 - The test cluster's etcd keeps its data on tmpfs and skips fsync (`kind.yaml`),
   because on a busy laptop HDD the API server otherwise restarts in a loop. This
   changes cluster durability, not admission verdicts.
+
+## License
+
+All rights reserved; see [LICENSE](LICENSE).
