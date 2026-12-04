@@ -117,8 +117,8 @@ How it works:
   public root. Its key authorities trust only k1; its keyless authority trusts
   the test CA through a TrustRoot. Kyverno's keyless columns get the same CA from
   the local TUF repository. No case depends on the public Sigstore root, so none
-  is excluded. (On this machine the public TUF mirror wasn't reachable from the
-  cluster either: a DNS search domain sends those lookups to a local server.)
+  is excluded. (In the recorded run the public TUF mirror wasn't reachable from the
+  cluster either: a DNS search domain sent those lookups to a local server.)
 - **Keyless signatures are legacy format only.** A keyless bundle needs a log
   entry or a timestamp for its signing time, so the bundle path of #18759 isn't
   tested.
@@ -129,7 +129,7 @@ How it works:
   its CRDs and the v0.15.1 image pinned by digest. The chart's hook image
   `cgr.dev/chainguard/kubectl:latest-dev` is the chart default and is not pinned.
 - The test cluster's etcd keeps its data on tmpfs and skips fsync (`kind.yaml`),
-  because on a busy laptop HDD the API server otherwise restarts in a loop. This
+  because on a slow disk the API server otherwise restarts in a loop. This
   changes cluster durability, not admission verdicts.
 
 ## License
