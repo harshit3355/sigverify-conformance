@@ -10,6 +10,8 @@ and sigstore policy-controller for an admission verdict on each. The expected
 verdict is exact by construction: allow only when the image is signed by the
 signer the policy trusts, in a format the policy accepts.
 
+Write-up on Medium: [108 of 112: Do Kubernetes Admission Controllers Agree With Cosign?](https://medium.com/@harshitnagila555/108-of-112-do-kubernetes-admission-controllers-agree-with-cosign-e23da87a488b)
+
 ## Measured results (2026-12-02)
 
 Kyverno v1.20.0 (chart 3.10.0) and v1.19.2 (chart 3.9.2), policy-controller v0.15.1,
