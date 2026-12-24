@@ -1,3 +1,4 @@
+# shellcheck shell=bash disable=SC2034 # sourced; the scripts use these
 # Pinned versions and fixed addresses, sourced by every script.
 # Registries sit on kind's Docker network at private (RFC 1918) addresses:
 # go-containerregistry, which cosign, Kyverno and policy-controller all use,

@@ -95,8 +95,12 @@ checks, and creates a venv there with python-tuf.
 make kind-up   # kind cluster, zot + registry:2 on kind's network, Kyverno v1.20, policy-controller
 make matrix    # test CA and keys, sign fresh images, cosign baseline, the six v1.20/policy-controller columns
 make legacy    # swap Kyverno v1.20 for v1.19.2 and add its two ClusterPolicy columns
+make check     # compare the 112 verdicts of this run with the committed report
 make kind-down # delete the cluster and both registries
 ```
+
+CI does all of this on a fresh runner whenever the scripts or the report change
+([`ci.yaml`](.github/workflows/ci.yaml)).
 
 How it works:
 
