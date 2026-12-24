@@ -19,7 +19,9 @@ matrix: sign
 
 # Same signed cases as the last `make matrix`; no re-signing.
 legacy:
-	helm uninstall kyverno -n kyverno --wait --timeout 10m
+	# Helm can report a CRD that is still being deleted as an error: check that the release is gone, then wait for the rest.
+	helm uninstall kyverno -n kyverno --wait --timeout 10m || ! helm status kyverno -n kyverno
+	kubectl get crd -o jsonpath='{range .items[?(@.metadata.deletionTimestamp)]}crd/{.metadata.name}{"\n"}{end}' | xargs -r kubectl wait --for=delete --timeout=10m
 	. scripts/env.sh && KYVERNO_CHART=$$KYVERNO_LEGACY_CHART scripts/kind-up.sh
 	scripts/matrix.sh kyverno119-cpol kyverno119-cpol-bundle
 
